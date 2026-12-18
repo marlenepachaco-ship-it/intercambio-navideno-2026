@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#173d2b">
+<title>Intercambio Navideño 2026</title>
+<style>
+:root{--green:#173d2b;--red:#a52d35;--gold:#e7bd68;--cream:#fffaf0}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;padding:22px 14px;display:grid;place-items:center;background:radial-gradient(circle at 15% 12%,#ffffff25 0 2px,transparent 3px),linear-gradient(145deg,#102e21,#24583c 55%,#102e21);font-family:system-ui,-apple-system,sans-serif;color:#26352b}
+.card{width:min(100%,460px);background:var(--cream);border:2px solid var(--gold);border-radius:26px;padding:28px 22px;text-align:center;box-shadow:0 22px 70px #0005}
+.tree{font-size:42px}h1{font:bold 36px Georgia,serif;color:var(--green);margin:10px 0}.sub{color:#68766c;font-size:14px;margin:0 0 24px}.tag{display:inline-block;background:var(--red);color:white;padding:7px 15px;border-radius:20px;font-size:12px;letter-spacing:.08em}
+label{display:block;text-align:left;font-weight:700;color:var(--green);margin:18px 0 8px}
+select,button{width:100%;padding:15px;border-radius:13px;font-size:16px}
+select{border:1px solid #d9d3c5;background:white;color:#26352b}
+button{border:0;background:linear-gradient(135deg,var(--red),#81232c);color:white;font-weight:800;margin-top:14px;box-shadow:0 5px #651c23;cursor:pointer}
+button:disabled{opacity:.6;cursor:wait}
+#result{display:none;background:#f2ead8;border:1px dashed #c4a45b;border-radius:18px;padding:20px 10px;margin-top:20px}
+#result.show{display:block;animation:pop .45s ease-out}.recipient{font:bold 40px Georgia,serif;color:var(--red);margin:8px 0}
+.hint{font-size:12px;color:#788278;line-height:1.5;margin-top:18px}.status{border-top:1px solid #e6dece;padding-top:14px;margin-top:18px;color:#718074;font-size:12px}
+#error{display:none;background:#fae8e7;color:var(--red);padding:10px;border-radius:10px;margin-top:12px;font-size:13px}#error.show{display:block}
+#loading{display:none;margin-top:16px;color:#24583c}#loading.show{display:block;animation:pulse .4s infinite alternate}
+@keyframes pop{from{transform:scale(.88);opacity:0}to{transform:scale(1);opacity:1}}@keyframes pulse{to{opacity:.45}}
+</style>
+</head>
+<body>
+<main class="card">
+<div class="tree">🎄</div><span class="tag">EDICIÓN NAVIDEÑA · 2026</span>
+<h1>Intercambio<br>Navideño</h1>
+<p class="sub">La magia está en descubrir a quién te toca regalar. 🎁</p>
+<label for="person">¿Quién eres?</label>
+<select id="person" disabled><option>Cargando participantes…</option></select>
+<button id="draw" disabled>✨ Sortear mi regalo</button>
+<div id="loading">🎁 Preparando tu sorpresa…</div>
+<section id="result" aria-live="polite"><div>¡Te toca regalarle a…!</div><div class="recipient" id="recipient"></div><small>Tu resultado ya quedó guardado. ¡Guarda el secreto! 🤫</small></section>
+<div id="error" role="alert"></div>
+<p class="hint">Si vuelves a elegir tu nombre, verás exactamente el mismo resultado. No se puede cambiar ni volver a sortear.</p>
+<div class="status" id="status">Conectando con el sorteo…</div>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const db=window.supabase.createClient("https://ssvmjarqaolswanaxbcl.supabase.co","sb_publishable_VFGef3evMhNt0Da6lce8pA_kLGZ--K5");
+const sel=document.getElementById("person"),btn=document.getElementById("draw"),res=document.getElementById("result"),err=document.getElementById("error"),load=document.getElementById("loading"),statusEl=document.getElementById("status");
+function showError(m){err.textContent=m;err.classList.add("show")}
+async function refreshStatus(){const {data,error}=await db.rpc("get_exchange_status");if(!error&&data)statusEl.innerHTML="<b>"+data.viewed+" de "+data.total+"</b> personas ya descubrieron su resultado."}
+async function init(){const {data,error}=await db.rpc("get_exchange_participants");if(error){showError("No se pudo cargar la lista. Recarga la página.");return}sel.innerHTML='<option value="">Selecciona tu nombre</option>';data.forEach(p=>{const o=document.createElement("option");o.value=p.name;o.textContent=p.name;sel.appendChild(o)});sel.disabled=false;btn.disabled=false;await refreshStatus()}
+btn.addEventListener("click",async()=>{err.classList.remove("show");res.classList.remove("show");if(!sel.value){showError("Primero selecciona tu nombre.");return}btn.disabled=true;sel.disabled=true;load.classList.add("show");const {data,error}=await db.rpc("draw_for_participant",{p_name:sel.value});load.classList.remove("show");sel.disabled=false;btn.disabled=false;if(error){showError("No se pudo completar el sorteo. Inténtalo otra vez.");return}document.getElementById("recipient").textContent=data;res.classList.add("show");btn.textContent="🔒 Mi resultado está guardado";await refreshStatus()});
+init();
+</script>
+</body>
+</html>
