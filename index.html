@@ -33,7 +33,7 @@ button:disabled{opacity:.6;cursor:wait}
 <select id="person" disabled><option>Cargando participantes…</option></select>
 <button id="draw" disabled>✨ Sortear mi regalo</button>
 <div id="loading">🎁 Preparando tu sorpresa…</div>
-<section id="result" aria-live="polite"><div>¡Te toca regalarle a…!</div><div class="recipient" id="recipient"></div><small>Tu resultado ya quedó guardado. ¡Guarda el secreto! 🤫</small></section>
+<section id="result" aria-live="polite"><div>¡Te toca regalarle a…!</div><div class="recipient" id="recipient"></div><small>Tu resultado ya quedó guardado. ¡Guarda el secreto! 🤫</small><button type="button" id="next" style="background:linear-gradient(135deg,#24583c,#173d2b);box-shadow:0 5px #102e21;margin-top:18px">Siguiente →</button></section>
 <div id="error" role="alert"></div>
 <p class="hint">Si vuelves a elegir tu nombre, verás exactamente el mismo resultado. No se puede cambiar ni volver a sortear.</p>
 <div class="status" id="status">Conectando con el sorteo…</div>
@@ -46,6 +46,7 @@ function showError(m){err.textContent=m;err.classList.add("show")}
 async function refreshStatus(){const {data,error}=await db.rpc("get_exchange_status");if(!error&&data)statusEl.innerHTML="<b>"+data.viewed+" de "+data.total+"</b> personas ya descubrieron su resultado."}
 async function init(){const {data,error}=await db.rpc("get_exchange_participants");if(error){showError("No se pudo cargar la lista. Recarga la página.");return}sel.innerHTML='<option value="">Selecciona tu nombre</option>';data.forEach(p=>{const o=document.createElement("option");o.value=p.name;o.textContent=p.name;sel.appendChild(o)});sel.disabled=false;btn.disabled=false;await refreshStatus()}
 btn.addEventListener("click",async()=>{err.classList.remove("show");res.classList.remove("show");if(!sel.value){showError("Primero selecciona tu nombre.");return}btn.disabled=true;sel.disabled=true;load.classList.add("show");const {data,error}=await db.rpc("draw_for_participant",{p_name:sel.value});load.classList.remove("show");sel.disabled=false;btn.disabled=false;if(error){showError("No se pudo completar el sorteo. Inténtalo otra vez.");return}document.getElementById("recipient").textContent=data;res.classList.add("show");btn.textContent="🔒 Mi resultado está guardado";await refreshStatus()});
+document.getElementById("next").addEventListener("click",()=>{res.classList.remove("show");document.getElementById("recipient").textContent="";sel.value="";sel.disabled=false;btn.disabled=false;btn.textContent="✨ Sortear mi regalo";err.classList.remove("show");window.scrollTo({top:0,behavior:"smooth"});});
 init();
 </script>
 </body>
